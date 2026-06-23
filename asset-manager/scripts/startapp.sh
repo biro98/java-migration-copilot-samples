@@ -5,10 +5,12 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$SCRIPT_DIR/.."
 
 echo "Starting PostgreSQL container..."
+# POSTGRES_PASSWORD is retrieved from Azure Key Vault at runtime (secret: postgres-password).
+# Provide it via the POSTGRES_PASSWORD environment variable before running; do not hardcode.
 docker run -d --name assets-postgres \
     -e POSTGRES_DB=assets_manager \
     -e POSTGRES_USER=postgres \
-    -e POSTGRES_PASSWORD=postgres \
+    -e POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-REDACTED}" \
     -p 5432:5432 postgres:latest
 
 echo "Starting RabbitMQ container..."

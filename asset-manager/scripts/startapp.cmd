@@ -6,7 +6,10 @@ set SCRIPT_DIR=%~dp0
 set PROJECT_ROOT=%SCRIPT_DIR%..
 
 echo Starting PostgreSQL container...
-docker run -d --name assets-postgres -e POSTGRES_DB=assets_manager -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:latest
+rem POSTGRES_PASSWORD is retrieved from Azure Key Vault at runtime (secret: postgres-password).
+rem Provide it via the POSTGRES_PASSWORD environment variable before running; do not hardcode.
+if "%POSTGRES_PASSWORD%"=="" set POSTGRES_PASSWORD=REDACTED
+docker run -d --name assets-postgres -e POSTGRES_DB=assets_manager -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=%POSTGRES_PASSWORD% -p 5432:5432 postgres:latest
 
 echo Starting RabbitMQ container...
 docker run -d --name assets-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:management
