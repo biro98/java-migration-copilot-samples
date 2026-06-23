@@ -28,15 +28,41 @@
 
     <applicationMonitor updateTrigger="mbean"/>
 
+    <!--
+        Shared library for JDBC: contains MySQL Connector/J and
+        Azure Identity Extensions JARs required for passwordless auth.
+    -->
     <library id="mysql-lib">
         <fileset dir="${env.MYSQL_LIB_DIR}" includes="*.jar"/>
     </library>
-    
+
+    <!--
+        Azure Database for MySQL datasource with passwordless Managed Identity authentication.
+        AzureMysqlAuthenticationPlugin retrieves an Azure AD access token automatically and
+        uses it as the connection password — no hardcoded credentials are required.
+
+        Required environment variables (set via server.env or container env):
+          MYSQL_SERVER               - Flexible Server name (without .mysql.database.azure.com)
+          MYSQL_PORT                 - Database port (typically 3306)
+          MYSQL_DATABASE             - Target database name
+          MANAGED_IDENTITY_NAME      - Azure AD login name of the managed identity on the DB
+          MANAGED_IDENTITY_CLIENT_ID - Client ID of the user-assigned managed identity
+                                       (leave empty for system-assigned MI: omit azure.clientId)
+
+        For service principal authentication instead of managed identity, replace
+        azure.managedIdentityEnabled=true in the URL with:
+          azure.clientId=${env.SERVICE_PRINCIPAL_CLIENT_ID}
+          azure.clientSecret=${env.SERVICE_PRINCIPAL_CLIENT_SECRET}
+          azure.tenantId=${env.SERVICE_PRINCIPAL_TENANT_ID}
+
+        For Azure sovereign clouds, append azure.authorityHost to the URL:
+          azure_china:      https://login.chinacloudapi.cn
+          azure_germany:    https://login.microsoftonline.de
+          azure_us_gov:     https://login.microsoftonline.us
+    -->
     <dataSource id="StudentDB" jndiName="jdbc/StudentDB">
         <jdbcDriver libraryRef="mysql-lib"/>
-        <properties URL="${env.JDBC_URL}"
-            user="${env.DB_USER}"
-            password="${env.DB_PASSWORD}"/>
+        <properties URL="jdbc:mysql://${env.MYSQL_SERVER}.mysql.database.azure.com:${env.MYSQL_PORT}/${env.MYSQL_DATABASE}?user=${env.MANAGED_IDENTITY_NAME}&amp;sslMode=REQUIRED&amp;authenticationPlugins=com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin&amp;azure.managedIdentityEnabled=true&amp;azure.clientId=${env.MANAGED_IDENTITY_CLIENT_ID}"/>
         <connectionManager maxPoolSize="10" minPoolSize="2"/>
     </dataSource>
 
