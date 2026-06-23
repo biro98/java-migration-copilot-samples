@@ -23,18 +23,6 @@ if [ ! -f "compile-lib/servlet-api.jar" ]; then
     fi
 fi
 
-if [ ! -f "compile-lib/javamail-api.jar" ]; then
-    echo "Downloading JavaMail API..."
-    curl -L -o compile-lib/javamail-api.jar \
-        https://repo1.maven.org/maven2/javax/mail/javax.mail-api/1.6.2/javax.mail-api-1.6.2.jar
-
-    if [ $? -eq 0 ]; then
-        echo "JavaMail API downloaded successfully"
-    else
-        echo "Failed to download JavaMail API"
-    fi
-fi
-
 # Download MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)
 # via Maven so all transitive runtime dependencies are included automatically.
 echo "Downloading MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)..."

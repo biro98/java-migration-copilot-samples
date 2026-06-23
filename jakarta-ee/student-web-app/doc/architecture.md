@@ -76,7 +76,7 @@ This is a Java EE web application running on Open Liberty with a hybrid architec
 
 **Application Server:**
 - Open Liberty (Java EE 8 Web Profile)
-- Features: servlet-4.0, jsp-2.3, jdbc-4.3, jndi-1.0, javaMail-1.6
+- Features: servlet-4.0, jsp-2.3, jdbc-4.3, jndi-1.0
 
 **Web Framework:**
 - Dual approach: Traditional Servlets + Spring MVC 5.3.39
@@ -134,7 +134,7 @@ This is a Java EE web application running on Open Liberty with a hybrid architec
 - **Connection Pooling**: Efficient database connection management
 - **Containerized Deployment**: Docker and Docker Compose support
 - **Security**: Transport security and application security features
-- **Mail Integration**: JavaMail support for email functionality
+- **Email Integration**: Azure Communication Services Email for student welcome notifications (Managed Identity preferred; connection-string fallback)
 
 ### Data Flow
 1. Client sends HTTP request to Open Liberty

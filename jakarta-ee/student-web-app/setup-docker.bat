@@ -19,17 +19,6 @@ if not exist "compile-lib\servlet-api.jar" (
     )
 )
 
-if not exist "compile-lib\javamail-api.jar" (
-    echo Downloading JavaMail API...
-    curl -L -o compile-lib\javamail-api.jar https://repo1.maven.org/maven2/javax/mail/javax.mail-api/1.6.2/javax.mail-api-1.6.2.jar
-
-    if %errorlevel% equ 0 (
-        echo JavaMail API downloaded successfully
-    ) else (
-        echo Failed to download JavaMail API
-    )
-)
-
 REM Download MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)
 REM via Maven so all transitive runtime dependencies are included automatically.
 echo Downloading MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)...
