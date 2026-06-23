@@ -65,6 +65,11 @@
                         <include>**/*Test.java</include>
                         <include>**/*Tests.java</include>
                     </includes>
+                    <!-- Allow Mockito/Byte Buddy instrumentation on JDK 9+ -->
+                    <argLine>
+                        -XX:+EnableDynamicAgentLoading
+                        --add-opens java.base/java.lang=ALL-UNNAMED
+                    </argLine>
                 </configuration>
             </plugin>
         </plugins>
@@ -165,19 +170,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Mockito Core -->
+        <!-- Mockito Core 5.x — supports Java 21+; inline mocking built-in -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>4.11.0</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Mockito Inline (mock final classes/methods) -->
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-inline</artifactId>
-            <version>4.11.0</version>
+            <version>5.14.2</version>
             <scope>test</scope>
         </dependency>
 
