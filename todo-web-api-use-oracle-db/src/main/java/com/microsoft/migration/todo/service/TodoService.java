@@ -71,7 +71,7 @@ public class TodoService {
     @Transactional
     public List<TodoItem> getOverdueTasks() {
         String sql = "SELECT * FROM todo_items " +
-                     "WHERE due_date < CURRENT_DATE " +
+                     "WHERE due_date < CURRENT_TIMESTAMP " +
                      "AND completed = FALSE " +
                      "ORDER BY priority DESC, due_date ASC";
 
