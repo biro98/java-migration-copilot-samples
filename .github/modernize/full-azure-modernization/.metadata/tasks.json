@@ -1,0 +1,231 @@
+{
+  "$schema": "../../../../.vscode/extensions/vscjava.migrate-java-to-azure-1.21.0-win32-arm64/skills/create-modernization-plan/tasks-schema.json",
+  "description": "Tasks template for modernization plan. Generate this file alongside plan.md to track individual migration tasks.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-version",
+      "description": "Upgrade the Java runtime from Java 21 to Java 25 (LTS) across all Maven-based modules (asset-manager, mi-sql-public-demo, rabbitmq-sender, todo-web-api-use-oracle-db). Addresses issues: azure-java-version-02000.",
+      "reason": "Java 25 is the latest LTS release and is the runtime baseline assumed by the subsequent Azure migration tasks. Upgrading first ensures the project format and runtime are current before transform work begins.",
+      "requirements": "Upgrade the JDK/Java language level to Java 25 in every Maven module. Do NOT upgrade Spring Boot, Spring Framework, or Jakarta EE as part of this task. Update Maven compiler/source/target configuration and any toolchain settings to Java 25. Resolve any deprecated or removed API usage required to compile on Java 25. The project must build and existing unit tests must pass on Java 25.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-migration-s3-to-azure-blob-storage",
+      "description": "Migrate the asset-manager (web and worker modules) object storage layer from AWS S3 to Azure Blob Storage. Addresses issues: azure-aws-config-s3-03000.",
+      "reason": "The asset-manager stores binary assets in AWS S3. Moving to Azure Blob Storage consolidates the workload on Azure managed storage with passwordless authentication.",
+      "requirements": "Replace AWS S3 storage access in the asset-manager web and worker modules with Azure Blob Storage. Migrate bucket/object operations, upload/download flows, and access configuration to the Azure Blob Storage equivalents. Use Managed Identity for authentication. Externalize the storage account/container configuration. The project must build and unit tests must pass with Azure resources mocked.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-s3-to-azure-blob-storage", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-aws-region-to-azure-region",
+      "description": "Replace AWS region configuration with Azure region configuration in the asset-manager web and worker modules. Addresses issues: azure-aws-config-region-02000.",
+      "reason": "The asset-manager hardcodes AWS region settings in application.properties and AwsS3Config. These must be replaced with Azure region/endpoint configuration as part of moving off AWS.",
+      "requirements": "Remove AWS region settings (application.properties and AwsS3Config.java in both web and worker modules) and replace them with Azure-appropriate region/endpoint configuration. Externalize region configuration via environment variables or application configuration. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-version", "002-transform-migration-s3-to-azure-blob-storage"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-migration-rabbitmq-to-azure-service-bus",
+      "description": "Migrate RabbitMQ (AMQP) messaging to Azure Service Bus in the asset-manager (web and worker) and rabbitmq-sender modules. Addresses issues: azure-message-queue-config-rabbitmq-01000.",
+      "reason": "The application uses RabbitMQ AMQP messaging for asset processing. Azure Service Bus provides a managed messaging equivalent with passwordless authentication.",
+      "requirements": "Replace RabbitMQ AMQP producers, consumers, and connection configuration with Azure Service Bus via Spring Messaging across the asset-manager web/worker and rabbitmq-sender modules. Map RabbitMQ exchanges/queues to Service Bus topics/queues as appropriate. Use Managed Identity for authentication. Externalize the Service Bus namespace configuration. The project must build and unit tests must pass with messaging mocked.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-amqp-rabbitmq-servicebus", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-migration-oracle-to-azure-postgresql",
+      "description": "Migrate the todo-web-api-use-oracle-db data layer from Oracle Database to Azure Database for PostgreSQL. Addresses issues: azure-database-microsoft-oracle-07000.",
+      "reason": "The todo-web-api module uses Oracle Database. Migrating to Azure Database for PostgreSQL moves the workload to an Azure managed open-source database.",
+      "requirements": "Migrate the todo-web-api-use-oracle-db database layer from Oracle to PostgreSQL: replace the JDBC driver, convert Oracle-specific SQL and features to PostgreSQL equivalents, and update datasource configuration to target Azure Database for PostgreSQL. Use Managed Identity for passwordless authentication. Externalize connection configuration. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-oracle-to-postgresql", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-transform-migration-sqlserver-to-azure-sql",
+      "description": "Migrate the mi-sql-public-demo data layer to Azure SQL Database with passwordless authentication. Addresses issues: azure-database-microsoft-sql-03000.",
+      "reason": "The mi-sql-public-demo module connects to SQL Server. Targeting Azure SQL Database with Managed Identity removes credential management and adopts an Azure managed database.",
+      "requirements": "Update the mi-sql-public-demo datasource to connect to Azure SQL Database using Managed Identity for passwordless authentication. Add the required Spring Cloud Azure dependencies and update datasource configuration. Externalize the server/database configuration. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-mi-azure-sql", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "007-transform-migration-postgresql-to-azure-postgresql",
+      "description": "Migrate the asset-manager (web and worker) PostgreSQL connections to Azure Database for PostgreSQL Flexible Server with passwordless authentication. Addresses issues: azure-database-postgresql-02000.",
+      "reason": "The asset-manager modules connect to PostgreSQL. Targeting Azure Database for PostgreSQL Flexible Server with Managed Identity removes hardcoded credentials and adopts an Azure managed database.",
+      "requirements": "Update the asset-manager web and worker datasource configuration to connect to Azure Database for PostgreSQL Flexible Server using Managed Identity for passwordless authentication. Add the required Spring Cloud Azure dependencies and update datasource configuration. Externalize the server/database configuration. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-mi-postgresql", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "008-transform-migration-mysql-openliberty-to-azure-mysql",
+      "description": "Migrate the jakarta-ee/student-web-app database from MySQL to Azure Database for MySQL and rework the Open Liberty JNDI datasource to target the Azure managed database. Addresses issues: azure-database-mysql-01000, openliberty-database-00004.",
+      "reason": "The Jakarta EE student-web-app runs on Open Liberty and uses a container-managed JNDI datasource pointing at MySQL. Both the database target and the Open Liberty datasource definition must be updated to use Azure Database for MySQL.",
+      "requirements": "Point the jakarta-ee/student-web-app at Azure Database for MySQL and rework the Open Liberty server datasource configuration (server.xml/web.xml JNDI datasource) and docker-compose definition to connect to the Azure managed MySQL instance. Prefer passwordless/Managed Identity authentication where supported by Open Liberty; otherwise externalize credentials (handled by the credential migration task). Externalize host/database configuration. The project must build and tests must pass.",
+      "dependencies": ["001-upgrade-java-version"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "009-transform-migration-javamail-to-acs-email",
+      "description": "Migrate the jakarta-ee/student-web-app email sending from JavaMail (javax.mail) to Azure Communication Services Email. Addresses issues: mail-00000.",
+      "reason": "The student-web-app sends email via JavaMail/SMTP. Azure Communication Services Email provides a managed Azure email delivery service.",
+      "requirements": "Replace JavaMail (javax.mail) message construction, sending, and authentication in the jakarta-ee/student-web-app with Azure Communication Services Email. Externalize the Azure Communication Services connection configuration and prefer Managed Identity where supported. The project must build and unit tests must pass with the email client mocked.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-javax.email-send-to-azure-communication-service-email", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "010-transform-migration-file-logging-to-azure-monitor",
+      "description": "Migrate the jakarta-ee/student-web-app logging from file-based output to console output so logs can be collected by Azure Monitor. Addresses issues: logging-0002.",
+      "reason": "The student-web-app writes logs to files via log4j file appenders. Cloud-native deployments emit logs to the console where Azure Monitor / Log Analytics collects them.",
+      "requirements": "Remove file appenders from the jakarta-ee/student-web-app log4j configuration and route all log output to the console so it can be ingested by Azure Monitor Logs. Preserve log levels and formatting. The project must build and unit tests must pass.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-log-to-console", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "011-transform-migration-credentials-to-azure-key-vault",
+      "description": "Externalize hardcoded plaintext credentials across asset-manager and jakarta-ee/student-web-app to Azure Key Vault and adopt passwordless authentication where possible. Addresses issues: cra-hardcoded-credential-config-03000, cra-hardcoded-credential-default-pwd-04000, azure-password-01000.",
+      "reason": "Hardcoded credentials and default passwords exist in application.properties, application.yaml, and Open Liberty server configuration. These must be removed and secured in Azure Key Vault.",
+      "requirements": "Remove hardcoded plaintext credentials, default passwords, and secrets from asset-manager (web and worker) and jakarta-ee/student-web-app configuration files and source. Store required secrets in Azure Key Vault and retrieve them securely at runtime, preferring Managed Identity / passwordless authentication where the target service supports it. Ensure no secrets remain in source control. The project must build and unit tests must pass.",
+      "dependencies": [
+        "002-transform-migration-s3-to-azure-blob-storage",
+        "004-transform-migration-rabbitmq-to-azure-service-bus",
+        "005-transform-migration-oracle-to-azure-postgresql",
+        "006-transform-migration-sqlserver-to-azure-sql",
+        "007-transform-migration-postgresql-to-azure-postgresql",
+        "008-transform-migration-mysql-openliberty-to-azure-mysql"
+      ],
+      "skills": [
+        { "name": "migration-plaintext-credential-to-azure-keyvault", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "012-transform-migration-ant-to-maven",
+      "description": "Convert the jakarta-ee/student-web-app build from Ant to Maven. Addresses issues: ant-build-tool-00001 (optional).",
+      "reason": "The student-web-app uses an Ant build (build.xml). Converting to Maven standardizes build tooling and dependency management across the repository and enables the Azure modernization tooling used by the other modules.",
+      "requirements": "Convert the jakarta-ee/student-web-app Ant build (build.xml) to a Maven project: generate a pom.xml with equivalent dependencies and build steps, and restructure source directories to the Maven standard layout. The converted project must build with Maven and produce the same deployable artifact.",
+      "dependencies": ["001-upgrade-java-version"],
+      "skills": [
+        { "name": "migration-ant-project-to-maven-project", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "013-security-validate-cves-and-fix",
+      "description": "Scan all project dependencies for known CVEs and remediate identified vulnerabilities across all modules.",
+      "reason": "After upgrading the runtime and migrating to Azure SDKs, dependency versions change. A final CVE scan ensures the modernized application has no known vulnerable dependencies before deployment.",
+      "requirements": "Upgrade vulnerable dependencies to the minimum patched version across all modules. If a CVE fix requires a major version upgrade, document the affected dependency, current version, upgraded major version, and breaking-change risk. Verify the project builds and all tests pass after remediation.",
+      "dependencies": [
+        "002-transform-migration-s3-to-azure-blob-storage",
+        "003-transform-aws-region-to-azure-region",
+        "004-transform-migration-rabbitmq-to-azure-service-bus",
+        "005-transform-migration-oracle-to-azure-postgresql",
+        "006-transform-migration-sqlserver-to-azure-sql",
+        "007-transform-migration-postgresql-to-azure-postgresql",
+        "008-transform-migration-mysql-openliberty-to-azure-mysql",
+        "009-transform-migration-javamail-to-acs-email",
+        "010-transform-migration-file-logging-to-azure-monitor",
+        "011-transform-migration-credentials-to-azure-key-vault",
+        "012-transform-migration-ant-to-maven"
+      ],
+      "skills": [
+        { "name": "validate-cves-and-fix", "location": "builtin" }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "Full Azure Modernization",
+    "projectName": "java-migration-copilot-samples",
+    "language": "java",
+    "createdAt": "2026-06-23T11:30:00Z",
+    "version": "1.0"
+  }
+}
