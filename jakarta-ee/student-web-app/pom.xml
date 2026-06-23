@@ -69,6 +69,7 @@
                     <argLine>
                         -XX:+EnableDynamicAgentLoading
                         --add-opens java.base/java.lang=ALL-UNNAMED
+                        --add-opens java.base/java.lang.reflect=ALL-UNNAMED
                     </argLine>
                 </configuration>
             </plugin>
@@ -177,11 +178,20 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Mockito Core 5.x — supports Java 21+; inline mocking built-in -->
+        <!-- Mockito Core 5.16.x — uses ByteBuddy 1.15.x with JDK 25 inline-mocking support -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.14.2</version>
+            <version>5.16.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ByteBuddy agent: must match the version pulled in by mockito-core;
+             loaded as a javaagent before tests start to enable inline mocking on JDK 23+ -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy-agent</artifactId>
+            <version>1.15.11</version>
             <scope>test</scope>
         </dependency>
 
