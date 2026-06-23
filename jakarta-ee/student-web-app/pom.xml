@@ -93,11 +93,18 @@
             <version>1.0.21</version>
         </dependency>
 
+        <!-- Azure Key Vault Secrets — retrieve secrets at runtime via Managed Identity -->
+        <dependency>
+            <groupId>com.azure</groupId>
+            <artifactId>azure-security-keyvault-secrets</artifactId>
+            <version>4.10.0</version>
+        </dependency>
+
         <!-- Azure Identity — Managed Identity / DefaultAzureCredential support -->
         <dependency>
             <groupId>com.azure</groupId>
             <artifactId>azure-identity</artifactId>
-            <version>1.15.4</version>
+            <version>1.16.2</version>
         </dependency>
 
         <!-- ===== Runtime dependencies (included in WAR) ===== -->
