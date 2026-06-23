@@ -47,7 +47,7 @@ if [ $? -eq 0 ]; then
 else
     echo "Failed to download JDBC libraries. Ensure Maven is installed and on PATH."
     echo "Alternatively, manually place the following JARs in mysql-connector/:"
-    echo "  - mysql-connector-j-8.0.33.jar"
+    echo "  - mysql-connector-j-8.2.0.jar"
     echo "  - azure-identity-extensions-1.2.2.jar and all transitive runtime dependencies"
     exit 1
 fi
