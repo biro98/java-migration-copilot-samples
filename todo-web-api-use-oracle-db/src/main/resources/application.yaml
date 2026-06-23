@@ -1,11 +1,30 @@
 spring:
   datasource:
-    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
-    username: system
-    password: oracle
-    driver-class-name: oracle.jdbc.OracleDriver
+    # 1. Do not set spring.datasource.password, access token will be retrieved automatically and used as password.
+    # 2. For system-assigned managed identity only, "spring.cloud.azure.credential.client-id" can be omitted.
+    # 3. For service principal auth, remove "spring.cloud.azure.credential.managed-identity-enabled" property and add these properties:
+    #   spring.cloud.azure.profile.tenant-id=<your-service-principal-tenant-id>
+    #   spring.cloud.azure.credential.client-id=<your-service-principal-client-id>
+    #   spring.cloud.azure.credential.client-secret=<your-service-principal-client-secret>
+    # 4. For Azure sovereign clouds, set the following two properties (the "azure" cloud type is the default and can be omitted):
+    #   spring.cloud.azure.profile.cloud-type=azure_china / azure_germany / azure_us_government / azure
+    #   spring.datasource.azure.scopes=<scope-for-your-cloud>
+    #     azure_china: https://ossrdbms-aad.database.chinacloudapi.cn/.default
+    #     azure_germany: https://ossrdbms-aad.database.cloudapi.de/.default
+    #     azure_us_government: https://ossrdbms-aad.database.usgovcloudapi.net/.default
+    #     azure: https://ossrdbms-aad.database.windows.net/.default
+    # 5. Remember to set the values for the environment variables in the URL below
+    url: jdbc:postgresql://${POSTGRESQL_SERVER}.postgres.database.azure.com:${POSTGRESQL_PORT}/${POSTGRESQL_DATABASE}?sslmode=require
+    username: ${MANAGED_IDENTITY_NAME}
+    azure:
+      passwordless-enabled: true
+  cloud:
+    azure:
+      credential:
+        client-id: <your_managed_identity_client_id>
+        managed-identity-enabled: true
   jpa:
-    database-platform: org.hibernate.dialect.OracleDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: none  # We're using schema.sql for schema definition
     # show-sql: true
@@ -15,7 +34,7 @@ spring:
   sql:
     init:
       mode: always  # Run schema.sql and data.sql on startup
-      platform: oracle
+      platform: postgresql
       continue-on-error: true  # Set to true to continue despite errors
       schema-locations: classpath:schema.sql
       data-locations: classpath:data.sql

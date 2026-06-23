@@ -15,13 +15,13 @@ public interface TodoRepository extends JpaRepository<TodoItem, Long> {
 
     List<TodoItem> findByPriorityGreaterThanEqual(int priority);
 
-    // Oracle specific SQL with VARCHAR2
-    @Query(value = "SELECT * FROM TODO_ITEMS WHERE TITLE LIKE '%' || :keyword || '%' OR DESCRIPTION LIKE '%' || :keyword || '%'",
+    // PostgreSQL compatible LIKE query using standard string concatenation
+    @Query(value = "SELECT * FROM todo_items WHERE title LIKE '%' || :keyword || '%' OR description LIKE '%' || :keyword || '%'",
            nativeQuery = true)
     List<TodoItem> findByKeyword(String keyword);
 
-    // Another Oracle specific query showing off more Oracle SQL features
-    @Query(value = "SELECT * FROM TODO_ITEMS WHERE PRIORITY > :priority AND ROWNUM <= :limit ORDER BY CREATED_AT DESC",
+    // PostgreSQL compatible query using LIMIT instead of Oracle's ROWNUM
+    @Query(value = "SELECT * FROM todo_items WHERE priority > :priority ORDER BY created_at DESC LIMIT :limit",
            nativeQuery = true)
     List<TodoItem> findTopPriorityTasks(int priority, int limit);
 }

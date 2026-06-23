@@ -67,42 +67,42 @@ public class TodoService {
         todoRepository.deleteById(id);
     }
 
-    // Demonstrating Oracle-specific SQL with direct JDBC execution
+    // PostgreSQL compatible query to get overdue tasks
     @Transactional
     public List<TodoItem> getOverdueTasks() {
-        String oracleSpecificSql = "SELECT * FROM TODO_ITEMS " +
-                                   "WHERE DUE_DATE < SYSDATE " +
-                                   "AND COMPLETED = 0 " +
-                                   "ORDER BY PRIORITY DESC, DUE_DATE ASC";
+        String sql = "SELECT * FROM todo_items " +
+                     "WHERE due_date < CURRENT_DATE " +
+                     "AND completed = FALSE " +
+                     "ORDER BY priority DESC, due_date ASC";
 
-        Query query = entityManager.createNativeQuery(oracleSpecificSql, TodoItem.class);
+        Query query = entityManager.createNativeQuery(sql, TodoItem.class);
         return query.getResultList();
     }
 
-    // Another example of Oracle-specific SQL
+    // PostgreSQL compatible bulk update query
     @Transactional
     public void updateTasksWithOracle(LocalDateTime cutoffDate, int newPriority) {
-        String oracleSql = "UPDATE TODO_ITEMS " +
-                           "SET PRIORITY = :newPriority, " +
-                           "UPDATED_AT = SYSTIMESTAMP " +
-                           "WHERE DUE_DATE < :cutoffDate " +
-                           "AND COMPLETED = 0";
+        String sql = "UPDATE todo_items " +
+                     "SET priority = :newPriority, " +
+                     "updated_at = CURRENT_TIMESTAMP " +
+                     "WHERE due_date < :cutoffDate " +
+                     "AND completed = FALSE";
 
-        Query query = entityManager.createNativeQuery(oracleSql)
+        Query query = entityManager.createNativeQuery(sql)
                                     .setParameter("newPriority", newPriority)
                                     .setParameter("cutoffDate", cutoffDate);
 
         query.executeUpdate();
     }
 
-    // Example using Oracle's VARCHAR2 data type specifics in a query
+    // PostgreSQL compatible text search query using STRPOS (equivalent to Oracle DBMS_LOB.INSTR)
     @Transactional
     public List<TodoItem> searchWithOracleVarchar2(String searchTerm) {
-        String oracleSql = "SELECT * FROM TODO_ITEMS " +
-                           "WHERE DBMS_LOB.INSTR(TITLE, :searchTerm) > 0 " +
-                           "OR DBMS_LOB.INSTR(DESCRIPTION, :searchTerm) > 0";
+        String sql = "SELECT * FROM todo_items " +
+                     "WHERE STRPOS(title, :searchTerm) > 0 " +
+                     "OR STRPOS(description, :searchTerm) > 0";
 
-        Query query = entityManager.createNativeQuery(oracleSql, TodoItem.class)
+        Query query = entityManager.createNativeQuery(sql, TodoItem.class)
                                     .setParameter("searchTerm", searchTerm);
 
         return query.getResultList();

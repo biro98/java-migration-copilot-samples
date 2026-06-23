@@ -95,28 +95,28 @@ public class TodoController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/oracle-search")
+    @GetMapping("/pg-search")
     public ResponseEntity<List<TodoItem>> searchWithOracleVarchar2(@RequestParam String term) {
         return ResponseEntity.ok(todoService.searchWithOracleVarchar2(term));
     }
 
-    // Endpoint to demonstrate raw Oracle SQL usage
-    @GetMapping("/oracle-demo")
+    // Endpoint to demonstrate raw PostgreSQL SQL usage
+    @GetMapping("/pg-demo")
     public ResponseEntity<List<Map<String, Object>>> demonstrateOracleSpecificQuery(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "0") int minPriority) {
         return ResponseEntity.ok(oracleSqlDemonstrator.executeRawOracleQuery(keyword, minPriority));
     }
 
-    // Endpoint to run the Oracle operations demo
-    @PostMapping("/run-oracle-operations")
+    // Endpoint to run the PostgreSQL operations demo
+    @PostMapping("/run-pg-operations")
     public ResponseEntity<String> runOracleOperations() {
         try {
             oracleSqlDemonstrator.performOracleSpecificOperations();
-            return ResponseEntity.ok("Oracle-specific operations executed successfully");
+            return ResponseEntity.ok("PostgreSQL-specific operations executed successfully");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error executing Oracle operations: " + e.getMessage());
+                    .body("Error executing PostgreSQL operations: " + e.getMessage());
         }
     }
 }

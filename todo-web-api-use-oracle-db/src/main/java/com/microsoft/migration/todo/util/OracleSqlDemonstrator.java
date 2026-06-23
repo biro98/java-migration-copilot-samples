@@ -22,31 +22,31 @@ public class OracleSqlDemonstrator {
     private JdbcTemplate jdbcTemplate;
 
     /**
-     * Demonstrates executing raw Oracle SQL queries directly
-     * This method shows Oracle-specific SQL features like:
-     * - VARCHAR2 data type
-     * - Oracle specific date functions
-     * - Oracle specific string functions
+     * Demonstrates executing raw PostgreSQL SQL queries directly
+     * This method shows PostgreSQL-compatible SQL features like:
+     * - varchar data type
+     * - PostgreSQL date functions
+     * - PostgreSQL string functions
      */
     public List<Map<String, Object>> executeRawOracleQuery(String keyword, int minPriority) {
         String sql = """
                 SELECT
-                    ID,
-                    TITLE,
-                    SUBSTR(DESCRIPTION, 1, 50) AS SHORT_DESC,
-                    CASE WHEN LENGTH(DESCRIPTION) > 50 THEN 'Y' ELSE 'N' END AS IS_LONG_DESC,
-                    PRIORITY,
-                    TO_CHAR(DUE_DATE, 'YYYY-MM-DD HH24:MI:SS') AS FORMATTED_DUE_DATE,
-                    ROUND(SYSDATE - CREATED_AT) AS DAYS_SINCE_CREATION
+                    id,
+                    title,
+                    SUBSTR(description, 1, 50) AS short_desc,
+                    CASE WHEN LENGTH(description) > 50 THEN 'Y' ELSE 'N' END AS is_long_desc,
+                    priority,
+                    TO_CHAR(due_date, 'YYYY-MM-DD HH24:MI:SS') AS formatted_due_date,
+                    ROUND(DATE_PART('epoch', NOW() - created_at) / 86400)::INTEGER AS days_since_creation
                 FROM
-                    TODO_ITEMS
+                    todo_items
                 WHERE
-                    (UPPER(TITLE) LIKE UPPER('%' || ? || '%') OR
-                     UPPER(DESCRIPTION) LIKE UPPER('%' || ? || '%'))
-                    AND PRIORITY >= ?
+                    (UPPER(title) LIKE UPPER('%' || ? || '%') OR
+                     UPPER(description) LIKE UPPER('%' || ? || '%'))
+                    AND priority >= ?
                 ORDER BY
-                    PRIORITY DESC,
-                    DUE_DATE ASC
+                    priority DESC,
+                    due_date ASC
                 """;
 
         List<Map<String, Object>> results = new ArrayList<>();
@@ -70,56 +70,58 @@ public class OracleSqlDemonstrator {
                 row.put("shortDescription", rs.getString("SHORT_DESC"));
                 row.put("isLongDescription", "Y".equals(rs.getString("IS_LONG_DESC")));
                 row.put("priority", rs.getInt("PRIORITY"));
-                row.put("formattedDueDate", rs.getString("FORMATTED_DUE_DATE"));
-                row.put("daysSinceCreation", rs.getInt("DAYS_SINCE_CREATION"));
+                row.put("formattedDueDate", rs.getString("formatted_due_date"));
+                row.put("daysSinceCreation", rs.getInt("days_since_creation"));
                 results.add(row);
             }
 
-            log.info("Executed Oracle-specific SQL query with {} results", results.size());
+            log.info("Executed PostgreSQL-compatible SQL query with {} results", results.size());
             return results;
 
         } catch (SQLException e) {
-            log.error("Error executing Oracle SQL", e);
-            throw new RuntimeException("Failed to execute Oracle SQL query", e);
+            log.error("Error executing PostgreSQL SQL", e);
+            throw new RuntimeException("Failed to execute PostgreSQL SQL query", e);
         }
     }
 
     /**
-     * Demonstrates Oracle-specific database operations
-     * Uses Oracle's VARCHAR2 data type and other Oracle-specific functions
+     * Demonstrates PostgreSQL-specific database operations
+     * Uses PostgreSQL data types and functions (equivalent to Oracle PL/SQL block)
      */
     public void performOracleSpecificOperations() {
-        // Example of creating a temporary table with VARCHAR2
+        // PostgreSQL DO block equivalent of Oracle DECLARE...BEGIN...END PL/SQL block
         String createTempTable = """
+                DO $$
                 DECLARE
-                   v_count NUMBER;
+                   v_count INTEGER;
                 BEGIN
-                   SELECT COUNT(*) INTO v_count FROM USER_TABLES WHERE TABLE_NAME = 'TEMP_TODO_STATS';
+                   SELECT COUNT(*) INTO v_count FROM information_schema.tables
+                   WHERE table_schema = current_schema() AND table_name = 'temp_todo_stats';
+
                    IF v_count > 0 THEN
-                      EXECUTE IMMEDIATE 'DROP TABLE TEMP_TODO_STATS';
+                      DROP TABLE temp_todo_stats;
                    END IF;
 
-                   EXECUTE IMMEDIATE 'CREATE TABLE TEMP_TODO_STATS (
-                      CATEGORY VARCHAR2(100),
-                      COUNT_VALUE NUMBER,
-                      LAST_UPDATED TIMESTAMP
-                   )';
+                   CREATE TABLE temp_todo_stats (
+                      category varchar(100),
+                      count_value integer,
+                      last_updated timestamp
+                   );
 
-                   -- Insert some statistics
-                   EXECUTE IMMEDIATE 'INSERT INTO TEMP_TODO_STATS VALUES (''TOTAL'', (SELECT COUNT(*) FROM TODO_ITEMS), SYSTIMESTAMP)';
-                   EXECUTE IMMEDIATE 'INSERT INTO TEMP_TODO_STATS VALUES (''COMPLETED'', (SELECT COUNT(*) FROM TODO_ITEMS WHERE COMPLETED = 1), SYSTIMESTAMP)';
-                   EXECUTE IMMEDIATE 'INSERT INTO TEMP_TODO_STATS VALUES (''PENDING'', (SELECT COUNT(*) FROM TODO_ITEMS WHERE COMPLETED = 0), SYSTIMESTAMP)';
-                   EXECUTE IMMEDIATE 'INSERT INTO TEMP_TODO_STATS VALUES (''HIGH_PRIORITY'', (SELECT COUNT(*) FROM TODO_ITEMS WHERE PRIORITY >= 8), SYSTIMESTAMP)';
+                   INSERT INTO temp_todo_stats VALUES ('TOTAL', (SELECT COUNT(*) FROM todo_items), CURRENT_TIMESTAMP);
+                   INSERT INTO temp_todo_stats VALUES ('COMPLETED', (SELECT COUNT(*) FROM todo_items WHERE completed = TRUE), CURRENT_TIMESTAMP);
+                   INSERT INTO temp_todo_stats VALUES ('PENDING', (SELECT COUNT(*) FROM todo_items WHERE completed = FALSE), CURRENT_TIMESTAMP);
+                   INSERT INTO temp_todo_stats VALUES ('HIGH_PRIORITY', (SELECT COUNT(*) FROM todo_items WHERE priority >= 8), CURRENT_TIMESTAMP);
 
-                   COMMIT;
                 END;
+                $$;
                 """;
 
         try {
             jdbcTemplate.execute(createTempTable);
-            log.info("Successfully executed Oracle PL/SQL block to create and populate temporary statistics table");
+            log.info("Successfully executed PostgreSQL DO block to create and populate temporary statistics table");
         } catch (Exception e) {
-            log.error("Error executing Oracle PL/SQL block", e);
+            log.error("Error executing PostgreSQL DO block", e);
         }
     }
 }
