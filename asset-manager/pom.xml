@@ -18,6 +18,7 @@
     <properties>
         <java.version>25</java.version>
         <azure-sdk-bom.version>1.2.36</azure-sdk-bom.version>
+        <spring-cloud-azure.version>5.22.0</spring-cloud-azure.version>
     </properties>
 
     <dependencyManagement>
@@ -26,6 +27,13 @@
                 <groupId>com.azure</groupId>
                 <artifactId>azure-sdk-bom</artifactId>
                 <version>${azure-sdk-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.azure.spring</groupId>
+                <artifactId>spring-cloud-azure-dependencies</artifactId>
+                <version>${spring-cloud-azure.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
