@@ -1,8 +1,12 @@
 package com.microsoft.migration.assets.service;
 
+import com.azure.storage.blob.BlobClient;
+import com.azure.storage.blob.BlobContainerClient;
+import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.models.BlobItem;
+import com.microsoft.migration.assets.model.AzureBlobStorageItem;
 import com.microsoft.migration.assets.model.ImageMetadata;
 import com.microsoft.migration.assets.model.ImageProcessingMessage;
-import com.microsoft.migration.assets.model.S3StorageItem;
 import com.microsoft.migration.assets.repository.ImageMetadataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -10,9 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.*;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,45 +21,50 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import static com.microsoft.migration.assets.config.RabbitConfig.IMAGE_PROCESSING_QUEUE;
 
 @Service
 @RequiredArgsConstructor
 @Profile("!dev") // Active when not in dev profile
-public class AwsS3Service implements StorageService {
+public class AzureBlobService implements StorageService {
 
-    private final S3Client s3Client;
+    private final BlobServiceClient blobServiceClient;
     private final RabbitTemplate rabbitTemplate;
     private final ImageMetadataRepository imageMetadataRepository;
 
-    @Value("${aws.s3.bucket}")
-    private String bucketName;
+    @Value("${azure.storage.container-name}")
+    private String containerName;
 
     @Override
-    public List<S3StorageItem> listObjects() {
-        ListObjectsV2Request request = ListObjectsV2Request.builder()
-                .bucket(bucketName)
-                .build();
+    public List<AzureBlobStorageItem> listObjects() {
+        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
 
-        ListObjectsV2Response response = s3Client.listObjectsV2(request);
+        return StreamSupport.stream(containerClient.listBlobs().spliterator(), false)
+                .map(blobItem -> {
+                    String key = blobItem.getName();
+                    Instant lastModified = blobItem.getProperties().getLastModified() != null
+                            ? blobItem.getProperties().getLastModified().toInstant()
+                            : Instant.now();
+                    long size = blobItem.getProperties().getContentLength() != null
+                            ? blobItem.getProperties().getContentLength()
+                            : 0L;
 
-        return response.contents().stream()
-                .map(s3Object -> {
                     // Try to get metadata for upload time
                     Instant uploadedAt = imageMetadataRepository.findAll().stream()
-                            .filter(metadata -> metadata.getS3Key().equals(s3Object.key()))
+                            .filter(metadata -> metadata.getS3Key().equals(key))
                             .map(metadata -> metadata.getUploadedAt().atZone(java.time.ZoneId.systemDefault()).toInstant())
                             .findFirst()
-                            .orElse(s3Object.lastModified()); // fallback to lastModified if metadata not found
+                            .orElse(lastModified);
 
-                    return new S3StorageItem(
-                            s3Object.key(),
-                            extractFilename(s3Object.key()),
-                            s3Object.size(),
-                            s3Object.lastModified(),
+                    return new AzureBlobStorageItem(
+                            key,
+                            extractFilename(key),
+                            size,
+                            lastModified,
                             uploadedAt,
-                            generateUrl(s3Object.key())
+                            generateUrl(key)
                     );
                 })
                 .collect(Collectors.toList());
@@ -67,20 +73,17 @@ public class AwsS3Service implements StorageService {
     @Override
     public void uploadObject(MultipartFile file) throws IOException {
         String key = generateKey(file.getOriginalFilename());
-        PutObjectRequest request = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .contentType(file.getContentType())
-                .build();
-        
-        s3Client.putObject(request, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
+        BlobClient blobClient = containerClient.getBlobClient(key);
+
+        blobClient.upload(file.getInputStream(), file.getSize(), true);
 
         // Send message to queue for thumbnail generation
         ImageProcessingMessage message = new ImageProcessingMessage(
-            key,
-            file.getContentType(),
-            getStorageType(),
-            file.getSize()
+                key,
+                file.getContentType(),
+                getStorageType(),
+                file.getSize()
         );
         rabbitTemplate.convertAndSend(IMAGE_PROCESSING_QUEUE, message);
 
@@ -98,31 +101,21 @@ public class AwsS3Service implements StorageService {
 
     @Override
     public InputStream getObject(String key) throws IOException {
-        GetObjectRequest request = GetObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .build();
-        
-        return s3Client.getObject(request);
+        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
+        BlobClient blobClient = containerClient.getBlobClient(key);
+        return blobClient.openInputStream();
     }
 
     @Override
     public void deleteObject(String key) throws IOException {
-        // Delete both original and thumbnail if it exists
-        DeleteObjectRequest request = DeleteObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .build();
-        
-        s3Client.deleteObject(request);
+        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
+
+        // Delete original blob
+        containerClient.getBlobClient(key).deleteIfExists();
 
         try {
             // Try to delete thumbnail if it exists
-            DeleteObjectRequest thumbnailRequest = DeleteObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(getThumbnailKey(key))
-                    .build();
-            s3Client.deleteObject(thumbnailRequest);
+            containerClient.getBlobClient(getThumbnailKey(key)).deleteIfExists();
         } catch (Exception e) {
             // Ignore if thumbnail doesn't exist
         }
@@ -131,16 +124,15 @@ public class AwsS3Service implements StorageService {
         imageMetadataRepository.findAll().stream()
                 .filter(metadata -> metadata.getS3Key().equals(key))
                 .findFirst()
-                .ifPresent(metadata -> imageMetadataRepository.delete(metadata));
+                .ifPresent(imageMetadataRepository::delete);
     }
 
     @Override
     public String getStorageType() {
-        return "s3";
+        return "azureblob";
     }
 
     private String extractFilename(String key) {
-        // Extract filename from the object key
         int lastSlashIndex = key.lastIndexOf('/');
         return lastSlashIndex >= 0 ? key.substring(lastSlashIndex + 1) : key;
     }
