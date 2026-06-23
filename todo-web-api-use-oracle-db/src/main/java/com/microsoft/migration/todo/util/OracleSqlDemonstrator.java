@@ -65,11 +65,11 @@ public class OracleSqlDemonstrator {
             // Process results
             while (rs.next()) {
                 Map<String, Object> row = new HashMap<>();
-                row.put("id", rs.getLong("ID"));
-                row.put("title", rs.getString("TITLE"));
-                row.put("shortDescription", rs.getString("SHORT_DESC"));
-                row.put("isLongDescription", "Y".equals(rs.getString("IS_LONG_DESC")));
-                row.put("priority", rs.getInt("PRIORITY"));
+                row.put("id", rs.getLong("id"));
+                row.put("title", rs.getString("title"));
+                row.put("shortDescription", rs.getString("short_desc"));
+                row.put("isLongDescription", "Y".equals(rs.getString("is_long_desc")));
+                row.put("priority", rs.getInt("priority"));
                 row.put("formattedDueDate", rs.getString("formatted_due_date"));
                 row.put("daysSinceCreation", rs.getInt("days_since_creation"));
                 results.add(row);
