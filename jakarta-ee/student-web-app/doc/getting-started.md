@@ -2,7 +2,7 @@
 
 ### Prerequisites
 - **Java 11** or higher
-- **Apache Ant** (for building)
+- **Apache Maven** (for building)
 - **Docker & Docker Compose** (recommended)
 
 ### Quick Start (Docker - Recommended)

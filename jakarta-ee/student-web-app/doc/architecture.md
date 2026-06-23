@@ -96,7 +96,7 @@ This is a Java EE web application running on Open Liberty with a hybrid architec
 - Connection pooling (2-10 connections)
 
 **Build & Deployment:**
-- Apache Ant for build automation
+- Apache Maven for build automation
 - Docker containerization
 - Docker Compose for multi-service deployment
 

@@ -1,7 +1,6 @@
 1. **Install dependencies:**
    - Java 11+
-   - Apache Ant
-   - Maven (used to download the JDBC driver and Azure Identity Extensions)
+   - Maven (build tool; also downloads the JDBC driver and Azure Identity Extensions)
    - An Azure Database for MySQL - Flexible Server instance
 
 2. **Provision Azure Database for MySQL and enable Managed Identity authentication:**
@@ -53,6 +52,6 @@
 
 5. **Build and deploy:**
    ```bash
-   ant clean war
-   # Deploy OpenLibertyApp.war to your Open Liberty server
+   mvn clean package
+   # Deploy target/OpenLibertyApp.war to your Open Liberty server
    ```

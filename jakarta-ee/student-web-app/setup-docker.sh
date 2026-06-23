@@ -7,22 +7,6 @@ echo "Setting up Docker environment for Student Web App..."
 # Create mysql-connector directory if it doesn't exist
 mkdir -p mysql-connector
 
-# Create compile-lib directory if it doesn't exist
-mkdir -p compile-lib
-
-# Download compile-time dependencies if not present
-if [ ! -f "compile-lib/servlet-api.jar" ]; then
-    echo "Downloading Servlet API..."
-    curl -L -o compile-lib/servlet-api.jar \
-        https://repo1.maven.org/maven2/javax/servlet/javax.servlet-api/4.0.1/javax.servlet-api-4.0.1.jar
-
-    if [ $? -eq 0 ]; then
-        echo "Servlet API downloaded successfully"
-    else
-        echo "Failed to download Servlet API"
-    fi
-fi
-
 # Download MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)
 # via Maven so all transitive runtime dependencies are included automatically.
 echo "Downloading MySQL Connector/J and Azure Identity Extensions (passwordless Azure MySQL auth)..."
@@ -42,7 +26,7 @@ fi
 
 # Build the application
 echo "Building application..."
-ant clean war
+mvn clean package --no-transfer-progress
 
 if [ $? -eq 0 ]; then
     echo "Application built successfully"
