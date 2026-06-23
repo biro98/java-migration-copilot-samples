@@ -94,36 +94,38 @@
 
         <!-- ===== Runtime dependencies (included in WAR) ===== -->
 
-        <!-- Spring MVC 5.3.x (matches spring-*-5.3.23.jar in WEB-INF/lib/spring/) -->
+        <!-- Spring MVC 5.3.x — upgraded from 5.3.23 to 5.3.42:
+             CVE-2023-20860 (CRITICAL), CVE-2024-38828 (MEDIUM) fixed in spring-webmvc;
+             CVE-2024-22262 (HIGH), CVE-2024-38809 (MEDIUM) fixed in spring-web -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-core</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-beans</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-aop</artifactId>
-            <version>5.3.23</version>
+            <version>5.3.42</version>
         </dependency>
 
         <!-- iBATIS SQL Map 2.3 (matches ibatis-sqlmap-2.3.0.jar in WEB-INF/lib/mybatis/) -->

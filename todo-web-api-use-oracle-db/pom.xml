@@ -19,6 +19,10 @@
         <lombok.version>1.18.46</lombok.version>
         <!-- CVE-2026-42198 fix: upgrade postgresql driver to 42.7.11 -->
         <postgresql.version>42.7.11</postgresql.version>
+        <!-- CVE-2024-34750, CVE-2024-50379, CVE-2025-24813 et al: upgrade Tomcat to 10.1.55 -->
+        <tomcat.version>10.1.55</tomcat.version>
+        <!-- CVE-2024-22262, CVE-2024-38809, CVE-2024-38820, CVE-2025-41234: upgrade Spring Framework to 6.1.21 -->
+        <spring-framework.version>6.1.21</spring-framework.version>
     </properties>
 
     <dependencyManagement>

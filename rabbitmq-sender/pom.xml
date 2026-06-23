@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.3.0</version>
+		<version>3.3.11</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
@@ -15,6 +15,8 @@
 	<description>Demo project for rabbitmq</description>
 	<properties>
 		<java.version>25</java.version>
+		<!-- CVE-2025-24970, CVE-2026-44249, CVE-2026-45416, CVE-2026-50010: upgrade Netty to 4.1.135.Final -->
+		<netty.version>4.1.135.Final</netty.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
