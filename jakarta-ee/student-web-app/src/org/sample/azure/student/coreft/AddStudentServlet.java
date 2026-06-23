@@ -1,5 +1,7 @@
 package org.sample.azure.student.coreft;
 
+import org.sample.azure.student.coreft.service.AcsEmailService;
+import org.sample.azure.student.coreft.service.EmailService;
 import org.sample.azure.student.coreft.util.MyBatisUtil;
 import com.ibatis.sqlmap.client.SqlMapSession;
 import org.apache.log4j.Logger;
@@ -7,21 +9,33 @@ import org.apache.log4j.Logger;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.naming.Context;
-import javax.naming.InitialContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.mail.Message;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
 
 public class AddStudentServlet extends HttpServlet {
 
     private static final Logger logger = Logger.getLogger(AddStudentServlet.class);
+
+    private final EmailService emailService;
+
+    /**
+     * Default constructor used by the servlet container.
+     * Initialises the ACS email service from environment variables.
+     */
+    public AddStudentServlet() {
+        this.emailService = new AcsEmailService();
+    }
+
+    /**
+     * Constructor for unit testing — accepts a pre-configured (mocked) {@link EmailService}.
+     *
+     * @param emailService email service implementation or test double
+     */
+    public AddStudentServlet(EmailService emailService) {
+        this.emailService = emailService;
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -55,9 +69,8 @@ public class AddStudentServlet extends HttpServlet {
             session.commitTransaction();
             success = true;
             
-            logger.info("Student added successfully, sending email to: " + email);
-            // Send email notification
-            sendEmail(email, name);
+            logger.info("Student added successfully, sending welcome email to: " + email);
+            emailService.sendWelcomeEmail(email, name);
             
         } catch (Exception e) {
             logger.error("Error adding student: " + e.getMessage(), e);
@@ -90,18 +103,5 @@ public class AddStudentServlet extends HttpServlet {
             request.setAttribute("errorMsg", errorMsg != null ? errorMsg : "Failed to add student.");
             request.getRequestDispatcher("/add_student_profile.jsp").forward(request, response);
         }
-    }
-
-    private void sendEmail(String to, String name) throws Exception {
-        logger.info("Preparing to send email to: " + to);
-        // Lookup mail session from JNDI (configured in server.xml)
-        Context ctx = new InitialContext();
-        Session session = (Session) ctx.lookup("java:comp/env/mail/StudentMailSession");
-        Message msg = new MimeMessage(session);
-        msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to, false));
-        msg.setSubject("Welcome, " + name + "!");
-        msg.setText("Dear " + name + ",\n\nYour student profile has been created successfully.\n\nRegards,\nAdmin");
-        Transport.send(msg);
-        logger.info("Email sent to: " + to);
     }
 }
