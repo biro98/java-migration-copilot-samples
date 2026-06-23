@@ -17,19 +17,6 @@
     </properties>
 
     <build>
-        <!-- Non-standard Ant-style source layout -->
-        <sourceDirectory>${project.basedir}/src</sourceDirectory>
-
-        <!-- Test sources kept separate from main src/ to avoid dual-compilation -->
-        <testSourceDirectory>${project.basedir}/test/java</testSourceDirectory>
-
-        <!-- Resources (SQL maps, Spring configs, log4j.properties) -->
-        <resources>
-            <resource>
-                <directory>${project.basedir}/resources</directory>
-            </resource>
-        </resources>
-
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -47,9 +34,6 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>
-                    <!-- Ant-style webapp root is WebContent/ -->
-                    <warSourceDirectory>${project.basedir}/WebContent</warSourceDirectory>
-                    <webXml>${project.basedir}/WebContent/WEB-INF/web.xml</webXml>
                     <warName>OpenLibertyApp</warName>
                     <!-- Exclude local library jars from WEB-INF/lib; Maven deps are used instead -->
                     <packagingExcludes>WEB-INF/lib/**</packagingExcludes>
