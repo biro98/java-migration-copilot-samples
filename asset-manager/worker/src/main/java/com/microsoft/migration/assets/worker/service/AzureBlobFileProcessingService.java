@@ -57,7 +57,7 @@ public class AzureBlobFileProcessingService extends AbstractFileProcessingServic
 
         // Find and update metadata
         imageMetadataRepository.findAll().stream()
-                .filter(metadata -> metadata.getS3Key().equals(originalKey))
+                .filter(metadata -> metadata.getBlobKey().equals(originalKey))
                 .findFirst()
                 .ifPresent(metadata -> {
                     metadata.setThumbnailKey(key);

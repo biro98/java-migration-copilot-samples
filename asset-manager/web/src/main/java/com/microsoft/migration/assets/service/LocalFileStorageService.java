@@ -72,7 +72,7 @@ public class LocalFileStorageService implements StorageService {
                         return null;
                     }
                 })
-                .filter(s3StorageItem -> s3StorageItem != null)
+                .filter(storageItem -> storageItem != null)
                 .collect(Collectors.toList());
         } catch (IOException e) {
             logger.error("Failed to list files", e);

@@ -36,7 +36,7 @@ public interface StorageService {
     void deleteObject(String key) throws IOException;
 
     /**
-     * Get the storage type (s3 or local)
+     * Get the storage type (azureblob or local)
      */
     String getStorageType();
 
