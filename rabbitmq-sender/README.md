@@ -1,6 +1,6 @@
-# RabbitMQ Sender
+# Azure Service Bus Sender
 
-This project demonstrates a Java application that sends messages to a RabbitMQ message broker.
+This project demonstrates a Java application that sends messages to Azure Service Bus.
 
 ## Documentation
 

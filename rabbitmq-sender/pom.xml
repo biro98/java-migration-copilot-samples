@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>messaging-rabbitmq</artifactId>
+	<artifactId>messaging-servicebus</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>messaging-rabbitmq</name>
-	<description>Demo project for rabbitmq</description>
+	<name>messaging-servicebus</name>
+	<description>Demo project for Spring Messaging with Azure Service Bus</description>
 	<properties>
 		<java.version>25</java.version>
 		<!-- CVE-2025-24970, CVE-2026-44249, CVE-2026-45416, CVE-2026-50010: upgrade Netty to 4.1.135.Final -->
