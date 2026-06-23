@@ -355,7 +355,7 @@ cmd /c az containerapp create ^
   --env-vars "AZURE_CLIENT_ID=!IdentityClientId!" ^
               "AZURE_STORAGE_ACCOUNT_NAME=%StorageAccountName%" ^
               "AZURE_STORAGE_BLOB_CONTAINER_NAME=%ContainerName%" ^
-              "AZURE_SERVICEBUS_NAMESPACE=%ServiceBusNamespace%"
+              "SERVICE_BUS_NAMESPACE=%ServiceBusNamespace%"
 if %ERRORLEVEL% neq 0 (
     echo Failed to create Web Container App. Exiting.
     exit /b 1
@@ -427,7 +427,7 @@ cmd /c az containerapp create ^
   --env-vars "AZURE_CLIENT_ID=!IdentityClientId!" ^
               "AZURE_STORAGE_ACCOUNT_NAME=%StorageAccountName%" ^
               "AZURE_STORAGE_BLOB_CONTAINER_NAME=%ContainerName%" ^
-              "AZURE_SERVICEBUS_NAMESPACE=%ServiceBusNamespace%" ^
+              "SERVICE_BUS_NAMESPACE=%ServiceBusNamespace%" ^
               "SPRING_DATASOURCE_USERNAME=!SPRING_DATASOURCE_USERNAME!" ^
               "SPRING_DATASOURCE_URL=!SPRING_DATASOURCE_URL!"
 if %ERRORLEVEL% neq 0 (
