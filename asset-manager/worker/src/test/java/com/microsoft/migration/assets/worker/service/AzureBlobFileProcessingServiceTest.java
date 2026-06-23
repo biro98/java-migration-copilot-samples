@@ -3,6 +3,7 @@ package com.microsoft.migration.assets.worker.service;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.specialized.BlobInputStream;
 import com.microsoft.migration.assets.worker.repository.ImageMetadataRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,15 +13,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -65,11 +64,11 @@ public class AzureBlobFileProcessingServiceTest {
     void downloadOriginalCopiesFileFromAzureBlob() throws Exception {
         // Arrange
         Path tempFile = Files.createTempFile("download-", ".tmp");
-        InputStream mockInputStream = new ByteArrayInputStream("test-content".getBytes());
+        BlobInputStream mockBlobInputStream = mock(BlobInputStream.class);
 
         when(blobServiceClient.getBlobContainerClient(containerName)).thenReturn(blobContainerClient);
         when(blobContainerClient.getBlobClient(testKey)).thenReturn(blobClient);
-        when(blobClient.openInputStream()).thenReturn(mockInputStream);
+        when(blobClient.openInputStream()).thenReturn(mockBlobInputStream);
 
         // Act
         azureBlobFileProcessingService.downloadOriginal(testKey, tempFile);

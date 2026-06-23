@@ -34,6 +34,9 @@ public class AzureBlobService implements StorageService {
     private final RabbitTemplate rabbitTemplate;
     private final ImageMetadataRepository imageMetadataRepository;
 
+    @Value("${azure.storage.account-name}")
+    private String storageAccountName;
+
     @Value("${azure.storage.container-name}")
     private String containerName;
 
@@ -139,5 +142,19 @@ public class AzureBlobService implements StorageService {
 
     private String generateKey(String filename) {
         return UUID.randomUUID().toString() + "-" + filename;
+    }
+
+    @Override
+    public String generateUrl(String key) {
+        return "https://" + storageAccountName + ".blob.core.windows.net/" + containerName + "/" + key;
+    }
+
+    @Override
+    public String getThumbnailKey(String key) {
+        int dotIndex = key.lastIndexOf('.');
+        if (dotIndex > 0) {
+            return key.substring(0, dotIndex) + "_thumbnail" + key.substring(dotIndex);
+        }
+        return key + "_thumbnail";
     }
 }
