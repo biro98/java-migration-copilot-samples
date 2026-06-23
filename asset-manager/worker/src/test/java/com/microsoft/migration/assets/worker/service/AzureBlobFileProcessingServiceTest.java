@@ -18,8 +18,10 @@ import java.nio.file.Path;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -94,7 +96,7 @@ public class AzureBlobFileProcessingServiceTest {
         azureBlobFileProcessingService.uploadThumbnail(tempFile, thumbnailKey, "image/jpeg");
 
         // Assert
-        verify(blobClient).uploadFromFile(anyString(), anyBoolean());
+        verify(blobClient).uploadFromFileWithResponse(any(), isNull(), any());
 
         // Clean up
         Files.deleteIfExists(tempFile);

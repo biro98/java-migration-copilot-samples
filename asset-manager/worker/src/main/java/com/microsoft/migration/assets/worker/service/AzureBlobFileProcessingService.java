@@ -3,6 +3,9 @@ package com.microsoft.migration.assets.worker.service;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.models.BlobHttpHeaders;
+import com.azure.storage.blob.options.BlobUploadFromFileOptions;
+import com.azure.core.util.Context;
 import com.microsoft.migration.assets.worker.repository.ImageMetadataRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,7 +46,11 @@ public class AzureBlobFileProcessingService extends AbstractFileProcessingServic
         BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
         BlobClient blobClient = containerClient.getBlobClient(key);
 
-        blobClient.uploadFromFile(source.toString(), true);
+        blobClient.uploadFromFileWithResponse(
+                new BlobUploadFromFileOptions(source.toString())
+                        .setHeaders(new BlobHttpHeaders().setContentType(contentType)),
+                null,
+                Context.NONE);
 
         // Extract the original key from the thumbnail key
         String originalKey = extractOriginalKey(key);

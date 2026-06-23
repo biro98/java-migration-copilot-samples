@@ -3,7 +3,10 @@ package com.microsoft.migration.assets.service;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.models.BlobItem;
+import com.azure.storage.blob.options.BlobParallelUploadOptions;
+import com.azure.core.util.Context;
 import com.microsoft.migration.assets.model.AzureBlobStorageItem;
 import com.microsoft.migration.assets.model.ImageMetadata;
 import com.microsoft.migration.assets.model.ImageProcessingMessage;
@@ -79,7 +82,11 @@ public class AzureBlobService implements StorageService {
         BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
         BlobClient blobClient = containerClient.getBlobClient(key);
 
-        blobClient.upload(file.getInputStream(), file.getSize(), true);
+        blobClient.uploadWithResponse(
+                new BlobParallelUploadOptions(file.getInputStream(), file.getSize())
+                        .setHeaders(new BlobHttpHeaders().setContentType(file.getContentType())),
+                null,
+                Context.NONE);
 
         // Send message to queue for thumbnail generation
         ImageProcessingMessage message = new ImageProcessingMessage(
@@ -142,11 +149,6 @@ public class AzureBlobService implements StorageService {
 
     private String generateKey(String filename) {
         return UUID.randomUUID().toString() + "-" + filename;
-    }
-
-    @Override
-    public String generateUrl(String key) {
-        return "https://" + storageAccountName + ".blob.core.windows.net/" + containerName + "/" + key;
     }
 
     @Override
