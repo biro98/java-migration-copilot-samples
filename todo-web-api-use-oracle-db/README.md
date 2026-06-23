@@ -1,49 +1,49 @@
-# Todo Web API with Oracle Database
+# Todo Web API with PostgreSQL Database
 
-This application is developed using Spring Boot REST APIs to manage Todo items with an Oracle database integrated through JPA. It leverages Oracle-specific SQL features and data types, for instance, VARCHAR2. The goal is to migrate this application to utilize Azure Database for PostgreSQL.
+This application is developed using Spring Boot REST APIs to manage Todo items with a PostgreSQL database integrated through JPA. It leverages PostgreSQL SQL features and data types, for instance, varchar. The app connects to Azure Database for PostgreSQL.
 
 The app uses:
 - CRUD operations for Todo items
-- Spring Data JPA with Oracle database
-- Custom SQL queries using Oracle-specific features
-- Oracle-specific data types and functions
+- Spring Data JPA with PostgreSQL database
+- Custom SQL queries using PostgreSQL features
+- PostgreSQL data types and functions
 - RESTful API endpoints
 
 ## Prerequisites
 
 - Java 17 or higher
 - Maven 3.8 or higher
-- Docker (for running Oracle database container)
+- Docker (for running a PostgreSQL database container)
 - Postman or any API testing tool (optional)
 
 ## Technology Stack
 
 - Spring Boot 3.2.4
 - Spring Data JPA
-- Oracle Database 21c XE
+- Azure Database for PostgreSQL
 - Project Lombok
 - Maven
 
 ## Getting Started
 
-### 1. Setting up Oracle Database with Docker
+### 1. Setting up PostgreSQL Database with Docker
 
-Run the following command to start an Oracle Database XE container:
-
-```bash
-docker run -d --name oracle-xe \
-  -p 1521:1521 \
-  -e ORACLE_PWD=oracle \
-  container-registry.oracle.com/database/express:latest
-```
-
-Note: The first time you run this, it may take a few minutes for the database to initialize (typically 5-10 minutes). You can check if the database is ready by running:
+Run the following command to start a PostgreSQL container:
 
 ```bash
-docker logs oracle-xe | grep "DATABASE IS READY TO USE"
+docker run -d --name postgres \
+  -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres \
+  postgres:latest
 ```
 
-When you see the "DATABASE IS READY TO USE" message, the database is initialized and ready.
+You can check if the database is ready by running:
+
+```bash
+docker logs postgres | grep "database system is ready to accept connections"
+```
+
+When you see the "database system is ready to accept connections" message, the database is initialized and ready.
 
 ### 2. Clone the repository
 
@@ -54,14 +54,14 @@ cd todo-web-api-use-oracle-db
 
 ### 3. Build and run the application
 
-Once the Oracle database is ready, you can build and run the application:
+Once the PostgreSQL database is ready, you can build and run the application:
 
 ```bash
 mvn clean spring-boot:run
 ```
 
 The application will automatically:
-1. Connect to the Oracle database using the SYSTEM account
+1. Connect to the PostgreSQL database
 2. Create the necessary tables using the schema.sql file (via Spring Boot's automatic schema initialization)
 3. Insert sample data using the data.sql file (via Spring Boot's automatic data initialization)
 4. Start the web server on port 8080
@@ -102,19 +102,19 @@ curl -X POST http://localhost:8080/api/todos \
 | GET    | /api/todos/top-priority            | Get top priority tasks                         |
 | GET    | /api/todos/overdue                 | Get overdue tasks                              |
 | PUT    | /api/todos/update-priority         | Update priority for tasks before cutoff date   |
-| GET    | /api/todos/oracle-search?term=demo | Search using Oracle-specific functions         |
-| GET    | /api/todos/oracle-demo             | Demonstrate Oracle-specific query features     |
-| POST   | /api/todos/run-oracle-operations   | Run Oracle-specific database operations        |
+| GET    | /api/todos/pg-search?term=demo     | Search using PostgreSQL string functions       |
+| GET    | /api/todos/pg-demo                 | Demonstrate PostgreSQL query features          |
+| POST   | /api/todos/run-pg-operations       | Run PostgreSQL database operations             |
 
-## Oracle-Specific Features
+## PostgreSQL Features
 
-This sample uses several Oracle-specific features:
+This sample uses several PostgreSQL features:
 
-1. Oracle data types (VARCHAR2)
-2. Oracle date functions (SYSDATE, SYSTIMESTAMP)
-3. Oracle string functions (SUBSTR, INSTR)
-4. Oracle-specific SQL syntax (ROWNUM)
-5. PL/SQL blocks for complex operations
+1. PostgreSQL data types (varchar)
+2. PostgreSQL date functions (NOW, CURRENT_TIMESTAMP)
+3. PostgreSQL string functions (SUBSTR, STRPOS)
+4. PostgreSQL SQL syntax (LIMIT)
+5. PL/pgSQL DO blocks for complex operations
 
 ## Migrate form Oracle DB to PostgreSQL
 

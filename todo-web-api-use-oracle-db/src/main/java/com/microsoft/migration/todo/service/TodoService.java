@@ -81,7 +81,7 @@ public class TodoService {
 
     // PostgreSQL compatible bulk update query
     @Transactional
-    public void updateTasksWithOracle(LocalDateTime cutoffDate, int newPriority) {
+    public void updateTasksWithPostgres(LocalDateTime cutoffDate, int newPriority) {
         String sql = "UPDATE todo_items " +
                      "SET priority = :newPriority, " +
                      "updated_at = CURRENT_TIMESTAMP " +
@@ -95,9 +95,9 @@ public class TodoService {
         query.executeUpdate();
     }
 
-    // PostgreSQL compatible text search query using STRPOS (equivalent to Oracle DBMS_LOB.INSTR)
+    // PostgreSQL compatible text search query using STRPOS
     @Transactional
-    public List<TodoItem> searchWithOracleVarchar2(String searchTerm) {
+    public List<TodoItem> searchWithText(String searchTerm) {
         String sql = "SELECT * FROM todo_items " +
                      "WHERE STRPOS(title, :searchTerm) > 0 " +
                      "OR STRPOS(description, :searchTerm) > 0";

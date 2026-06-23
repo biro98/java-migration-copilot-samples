@@ -16,7 +16,7 @@ import java.util.Map;
 
 @Component
 @Slf4j
-public class OracleSqlDemonstrator {
+public class PostgresSqlDemonstrator {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -28,7 +28,7 @@ public class OracleSqlDemonstrator {
      * - PostgreSQL date functions
      * - PostgreSQL string functions
      */
-    public List<Map<String, Object>> executeRawOracleQuery(String keyword, int minPriority) {
+    public List<Map<String, Object>> executeRawPostgresQuery(String keyword, int minPriority) {
         String sql = """
                 SELECT
                     id,
@@ -86,10 +86,10 @@ public class OracleSqlDemonstrator {
 
     /**
      * Demonstrates PostgreSQL-specific database operations
-     * Uses PostgreSQL data types and functions (equivalent to Oracle PL/SQL block)
+     * Uses PostgreSQL data types and functions within a PL/pgSQL DO block
      */
-    public void performOracleSpecificOperations() {
-        // PostgreSQL DO block equivalent of Oracle DECLARE...BEGIN...END PL/SQL block
+    public void performPostgresSpecificOperations() {
+        // PostgreSQL DO block that creates and populates a temporary statistics table
         String createTempTable = """
                 DO $$
                 DECLARE

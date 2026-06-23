@@ -20,7 +20,7 @@ public interface TodoRepository extends JpaRepository<TodoItem, Long> {
            nativeQuery = true)
     List<TodoItem> findByKeyword(String keyword);
 
-    // PostgreSQL compatible query using LIMIT instead of Oracle's ROWNUM
+    // PostgreSQL compatible query using the LIMIT clause
     @Query(value = "SELECT * FROM todo_items WHERE priority > :priority ORDER BY created_at DESC LIMIT :limit",
            nativeQuery = true)
     List<TodoItem> findTopPriorityTasks(int priority, int limit);

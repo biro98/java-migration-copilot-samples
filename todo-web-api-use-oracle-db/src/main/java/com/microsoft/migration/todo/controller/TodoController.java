@@ -2,7 +2,7 @@ package com.microsoft.migration.todo.controller;
 
 import com.microsoft.migration.todo.model.TodoItem;
 import com.microsoft.migration.todo.service.TodoService;
-import com.microsoft.migration.todo.util.OracleSqlDemonstrator;
+import com.microsoft.migration.todo.util.PostgresSqlDemonstrator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +21,7 @@ public class TodoController {
     private TodoService todoService;
 
     @Autowired
-    private OracleSqlDemonstrator oracleSqlDemonstrator;
+    private PostgresSqlDemonstrator postgresSqlDemonstrator;
 
     @GetMapping
     public ResponseEntity<List<TodoItem>> getAllTodos() {
@@ -91,28 +91,28 @@ public class TodoController {
     public ResponseEntity<Void> updateTasksPriority(
             @RequestParam LocalDateTime cutoffDate,
             @RequestParam int newPriority) {
-        todoService.updateTasksWithOracle(cutoffDate, newPriority);
+        todoService.updateTasksWithPostgres(cutoffDate, newPriority);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/pg-search")
-    public ResponseEntity<List<TodoItem>> searchWithOracleVarchar2(@RequestParam String term) {
-        return ResponseEntity.ok(todoService.searchWithOracleVarchar2(term));
+    public ResponseEntity<List<TodoItem>> searchWithText(@RequestParam String term) {
+        return ResponseEntity.ok(todoService.searchWithText(term));
     }
 
     // Endpoint to demonstrate raw PostgreSQL SQL usage
     @GetMapping("/pg-demo")
-    public ResponseEntity<List<Map<String, Object>>> demonstrateOracleSpecificQuery(
+    public ResponseEntity<List<Map<String, Object>>> demonstratePostgresSpecificQuery(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(defaultValue = "0") int minPriority) {
-        return ResponseEntity.ok(oracleSqlDemonstrator.executeRawOracleQuery(keyword, minPriority));
+        return ResponseEntity.ok(postgresSqlDemonstrator.executeRawPostgresQuery(keyword, minPriority));
     }
 
     // Endpoint to run the PostgreSQL operations demo
     @PostMapping("/run-pg-operations")
-    public ResponseEntity<String> runOracleOperations() {
+    public ResponseEntity<String> runPostgresOperations() {
         try {
-            oracleSqlDemonstrator.performOracleSpecificOperations();
+            postgresSqlDemonstrator.performPostgresSpecificOperations();
             return ResponseEntity.ok("PostgreSQL-specific operations executed successfully");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

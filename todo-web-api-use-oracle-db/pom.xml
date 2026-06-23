@@ -12,7 +12,7 @@
     <artifactId>todo-web-api-use-oracle-db</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>todo-web-api-use-oracle-db</name>
-    <description>Todo Web API using Oracle Database</description>
+    <description>Todo Web API using PostgreSQL Database</description>
 
     <properties>
         <java.version>25</java.version>
