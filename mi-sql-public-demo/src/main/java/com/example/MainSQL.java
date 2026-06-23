@@ -1,46 +1,30 @@
 package com.example;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import java.sql.*;
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
 
-import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
+@SpringBootApplication
+public class MainSQL implements CommandLineRunner {
 
-public class MainSQL {
-
+    @Autowired
+    private DataSource dataSource;
 
     public static void main(String[] args) {
-        
-        Properties properties = new Properties();
-        try (InputStream input = MainSQL.class.getClassLoader().getResourceAsStream("application.properties")) {
-            if (input == null) {
-                System.out.println("Sorry, unable to find application.properties");
-                return;
-            }
-            // Load the properties file
-            properties.load(input);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-            return;
-        }
+        SpringApplication.run(MainSQL.class, args);
+    }
 
-        String connString = properties.getProperty("AZURE_SQLDB_CONNECTIONSTRING");
-        String clientId = properties.getProperty("AZURE_CLIENT_ID");
-        
-        connString = connString + ";msiClientId=" + clientId + ";authentication=ActiveDirectoryMSI";
-        System.out.print(connString);
-        
-        SQLServerDataSource ds = new SQLServerDataSource();
-        ds.setURL(connString);
-        try (Connection connection = ds.getConnection()) {
+    @Override
+    public void run(String... args) throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
             System.out.println("Connected successfully.");
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
-
-    
 }
