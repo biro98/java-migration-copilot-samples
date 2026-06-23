@@ -62,8 +62,9 @@ This is a Java EE web application running on Open Liberty with a hybrid architec
 ┌─────────────────▼───────────────────────────────────────────────┐
 │                    Database Tier                                │
 ├─────────────────────────────────────────────────────────────────┤
-│  MySQL Database                                                 │
+│  Azure Database for MySQL - Flexible Server                     │
 │  ├── studentdb Database                                         │
+│  ├── Passwordless auth (Microsoft Entra Managed Identity)       │
 │  ├── Connection Pool                                            │
 │  └── Student Tables                                             │
 └─────────────────────────────────────────────────────────────────┘
@@ -85,11 +86,13 @@ This is a Java EE web application running on Open Liberty with a hybrid architec
 **Data Access:**
 - iBATIS/MyBatis for ORM
 - JNDI DataSource with connection pooling
-- MySQL Connector/J 8.0.33
+- MySQL Connector/J 8.2.0
+- Azure Identity Extensions (passwordless Managed Identity authentication)
 
 **Database:**
-- MySQL 8.0
+- Azure Database for MySQL - Flexible Server
 - Database: `studentdb`
+- Passwordless authentication via Microsoft Entra Managed Identity
 - Connection pooling (2-10 connections)
 
 **Build & Deployment:**
