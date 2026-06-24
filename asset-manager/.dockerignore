@@ -1,0 +1,23 @@
+# Build artifacts
+**/target/
+*.jar
+*.war
+
+# Logs and runtime files
+logs/
+pids/
+*.log
+
+# Git and IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+
+# Docs and media
+doc-media/
+*.md
+
+# Azure plan artifacts
+.azure/
